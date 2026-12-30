@@ -6,6 +6,16 @@
 
 export const CHANGELOG = [
   {
+    v: "8.64",
+    d: "2026-12-30",
+    minor: true,
+    items: [
+      "In Modalità cucina l'invito ad attivare la voce ora è compatto: prima, sugli schermi stretti o con il testo grande, copriva il primo passo. Se un passo è più lungo dello spazio, il fondo sfumato avvisa che continua.",
+      "Nella scheda ricetta i pulsanti in basso (Cucina, Alla spesa, Fatta) e Modifica, Condividi, Elimina non vengono più tagliati quando il testo è ingrandito.",
+      "In tema chiaro si leggono meglio i testi secondari, gli avvisi in home e le finestre, che ora hanno il fondo bianco invece che grigio. Il pulsante Cucina ha la scritta scura in entrambi i temi."
+    ]
+  },
+  {
     v: "8.63",
     d: "2026-11-08",
     items: [

@@ -2837,7 +2837,7 @@ function renderRecipeDetail() {
     <button class="btn btn--block" id="shareLinkBtn" style="margin-bottom:10px">${iconHtml("link-simple")} Condividi come link (Fornelli)</button>
     <button class="btn btn--block" id="qrBtn" style="margin-bottom:10px">${iconHtml("qr-code")} Mostra codice QR</button>
     <button class="btn btn--block" id="pdfRecipeBtn" style="margin-bottom:10px">${iconHtml("download-simple")} Esporta in PDF</button>
-    <div style="display:flex;gap:8px;margin-top:4px">
+    <div class="recipe-acts">
       <button class="btn btn--ghost" id="editRecipe">${iconHtml("pencil-simple")} Modifica</button>
       <button class="btn btn--ghost" id="shareRecipe">${iconHtml("arrow-square-out")} Condividi</button>
       <button class="btn btn--ghost" id="delRecipe" style="color:var(--danger)">${iconHtml("trash")} Elimina</button>
@@ -5251,9 +5251,9 @@ function openCookingMode(recipe) {
     if (!voiceOn) {
       if (prefVoce() === null) {
         slot.innerHTML = `<div class="cvoce cvoce--invito">
-          <div class="cvoce__t">🎤 Cucina a mani libere</div>
-          <div class="cvoce__d">Attiva la voce e non devi più toccare il telefono. Di' <b>«avanti»</b> per il passo dopo, ${esempioQuanto() ? `<b>${escapeHtml(esempioQuanto())}</b> per le dosi, ` : ""}<b>«timer dieci minuti»</b>, e <b>«basta»</b> per spegnere la sveglia.</div>
-          <div class="cvoce__btns"><button class="btn btn--primary" id="cvSi">Attiva la voce</button><button class="btn" id="cvNo">No, grazie</button></div>
+          <div class="cvoce__txt"><div class="cvoce__t">🎤 Mani libere</div>
+          <div class="cvoce__d">Di' <b>«avanti»</b>, ${esempioQuanto() ? `<b>${escapeHtml(esempioQuanto())}</b>, ` : ""}<b>«basta»</b></div></div>
+          <div class="cvoce__btns"><button class="btn btn--primary" id="cvSi" aria-label="Attiva i comandi vocali">Attiva</button><button class="btn" id="cvNo" aria-label="No, grazie: niente comandi vocali">No</button></div>
         </div>`;
         slot.querySelector("#cvSi").onclick = () => { attivaVoce(); draw(); };
         slot.querySelector("#cvNo").onclick = () => { salvaPrefVoce("0"); paintVoce(); };
@@ -5449,9 +5449,29 @@ function openCookingMode(recipe) {
     }));
     paintTimers();
     paintVoce();
+    seguiTaglio();
+  }
+
+  // Passo più lungo dello spazio: si sfuma il fondo finché c'è altro da leggere.
+  // Lo spazio cambia con timer, riquadro della voce e testo grande, quindi si
+  // osservano le misure invece di richiamare il controllo in ogni punto.
+  let taglioObs = null;
+  function seguiTaglio() {
+    if (taglioObs) { taglioObs.disconnect(); taglioObs = null; }
+    const body = el.querySelector(".cook__body");
+    if (!body) return;
+    const controlla = () => body.classList.toggle("continua", body.scrollHeight - body.clientHeight - body.scrollTop > 4);
+    body.addEventListener("scroll", controlla, { passive: true });
+    if (window.ResizeObserver) {
+      taglioObs = new ResizeObserver(controlla);
+      taglioObs.observe(body);
+      if (body.firstElementChild) taglioObs.observe(body.firstElementChild);
+    }
+    controlla();
   }
 
   function close() {
+    if (taglioObs) { taglioObs.disconnect(); taglioObs = null; }
     if (ticker) clearInterval(ticker);
     if (alarmTicker) clearInterval(alarmTicker);
     // I timer avviati qui vivevano solo dentro questa schermata: uscendo

@@ -47,12 +47,12 @@ html[data-theme="light"] {
   --surface-2: #f1eadf;
   --surface-3: #e6ddcf;
   --text: #2c2420;
-  --text-soft: #8a7d72;
+  --text-soft: #6b5f55; /* era #8a7d72: 3,3-4,0:1 sui fondi chiari, ora sopra 4,5:1 */
   /* Nota: --primary-2 NON si corregge qui. `applyAccent` (js/theme.js) lo
      scrive come stile in linea sull'elemento <html>, e uno stile in linea batte
      qualunque regola di questo foglio: il rimedio scritto qui sarebbe stato
      codice morto. La tinta adatta al fondo chiaro sta in ACCENT_PRESETS.p2light. */
-  --danger: #d23b3b;
+  --danger: #c43232;
   --accent: #2f9e6f;
   --border: #ece3d8;
   --shadow: 0 10px 28px rgba(120, 90, 50, 0.12);
@@ -535,18 +535,24 @@ a { color: var(--primary-2); }
 }
 .rbar__b {
   flex: 1; min-width: 0;
-  display: flex; align-items: center; justify-content: center; gap: 6px;
-  padding: 11px 8px;
+  /* Icona sopra e parola sotto: affiancate, a testo ingrandito «Alla spesa»
+     non ci stava e restava troncata. */
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  padding: 8px 4px;
   border-radius: 12px;
   border: 1px solid var(--border);
   background: var(--surface-2); color: var(--text);
-  font-size: 0.92rem; font-weight: 700;
+  font-size: 0.85rem; line-height: 1.2; font-weight: 700;
   cursor: pointer;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.rbar__b--go { background: var(--primary); border-color: transparent; color: #fff; }
+.rbar__b .ic { font-size: 1.35em; }
+.rbar__b--go { background: var(--primary-grad); border-color: transparent; color: #2a1606; }
 .rbar__b:active { transform: scale(0.97); }
-.rbar-spacer { height: 64px; }
+.rbar-spacer { height: calc(40px + 2.6rem); }
+/* Modifica / Condividi / Elimina: se non ci stanno in una riga vanno a capo. */
+.recipe-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.recipe-acts .btn { flex: 1 0 auto; }
 .timer-quick { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 4px; }
 /* Le tre vie per non scrivere la ricetta a mano, in cima al modulo. */
 .quickstart { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -1668,6 +1674,8 @@ p, li, .setting-row__desc, .hint, .recipe-item__notes, .steps-list li { text-wra
    passo di una ricetta importata). Con "safe", se il testo non ci sta parte
    dall'alto e si scorre normalmente; se ci sta, resta centrato come prima. */
 .cook__body { flex: 1; display: flex; align-items: safe center; justify-content: center; text-align: center; overflow-y: auto; }
+/* Se il passo non ci sta tutto, il fondo sfuma: si capisce che continua. */
+.cook__body.continua { -webkit-mask-image: linear-gradient(#000 calc(100% - 44px), transparent); mask-image: linear-gradient(#000 calc(100% - 44px), transparent); }
 /* ============================================================
    SUPERFICI CON FONDO SCURO IN ENTRAMBI I TEMI
    ------------------------------------------------------------
@@ -1691,6 +1699,9 @@ p, li, .setting-row__desc, .hint, .recipe-item__notes, .steps-list li { text-wra
 /* Questi due dichiarano il colore per conto proprio, quindi non ereditano.
    `.super__close` è la X per USCIRE dal supermercato: invisibile, non si esce. */
 .super__close, .super__title { color: #efe8dd; }
+/* Testi secondari appoggiati direttamente sul fondo scuro: il grigio del tema
+   chiaro lì sarebbe illeggibile. */
+.super .super__alldone, .cook .cook__done-sub { color: #9a9082; }
 /* ---- E le SCHEDE CHIARE che vivono DENTRO quelle superfici scure ----
    "Superficie a fondo scuro" non vuol dire che tutto ciò che sta dentro abbia
    fondo scuro. Le righe della Modalità supermercato (.super__item) se la cavano
@@ -1744,12 +1755,13 @@ p, li, .setting-row__desc, .hint, .recipe-item__notes, .steps-list li { text-wra
 .cvoce__msg--ok { color: #7fe6cf; animation: cvoceFlash 0.35s var(--spring); }
 .cvoce__msg--dubbio { color: #ffcf94; font-size: 1rem; }
 .cvoce__msg--errore { color: #ffb3bb; font-size: 1rem; }
-.cvoce--invito { flex-direction: column; align-items: stretch; gap: 8px; padding: 14px; }
-.cvoce__t { font-weight: 800; font-size: 1.08rem; }
-.cvoce__d { color: #ddd4c7; line-height: 1.45; }
+.cvoce--invito { flex-wrap: nowrap; padding: 8px 8px 8px 12px; }
+.cvoce__txt { flex: 1; min-width: 0; }
+.cvoce__t { font-weight: 800; line-height: 1.25; }
+.cvoce__d { color: #ddd4c7; font-size: 0.88rem; line-height: 1.3; }
 .cvoce__d b { color: #ffd9a8; }
-.cvoce__btns { display: flex; gap: 8px; }
-.cvoce__btns .btn { flex: 1; min-height: 48px; }
+.cvoce__btns { display: flex; gap: 6px; flex-shrink: 0; }
+.cvoce__btns .btn { min-height: 48px; min-width: 48px; padding: 8px 12px; }
 @keyframes cvocePulse {
   0% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.55); }
   70% { box-shadow: 0 0 0 12px rgba(74, 222, 128, 0); }
@@ -2087,6 +2099,9 @@ p, li, .setting-row__desc, .hint, .recipe-item__notes, .steps-list li { text-wra
 @supports (backdrop-filter: blur(8px)) or (-webkit-backdrop-filter: blur(8px)) {
   /* Solo sui modali (non scorrono) per non appesantire lo scroll su telefoni medi. */
   .modal { -webkit-backdrop-filter: blur(14px) saturate(1.3); backdrop-filter: blur(14px) saturate(1.3); background: color-mix(in srgb, var(--modal-bg) 82%, transparent); }
+  /* In tema chiaro il velo scuro dietro traspariva e la finestra diventava
+     grigia (#d8d8d8): lì il fondo resta pieno. */
+  html[data-theme="light"] .modal { background: var(--modal-bg); }
 }
 .tagchip--season { background: rgba(120, 200, 120, 0.16); border: 1px solid rgba(120, 200, 120, 0.34); color: #9be29b; }
 .tagchip--ahead { background: rgba(120, 160, 255, 0.16); border: 1px solid rgba(120, 160, 255, 0.34); color: #a9c2ff; }
@@ -2135,6 +2150,7 @@ p, li, .setting-row__desc, .hint, .recipe-item__notes, .steps-list li { text-wra
 /* ---------- Avviso scadenze ---------- */
 .alert-banner { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; background: rgba(255, 184, 107, 0.14); border: 1px solid rgba(255, 184, 107, 0.32); color: #d98a2b; border-radius: var(--radius-sm); padding: 12px 14px; font-weight: 700; font-size: 0.9rem; margin-bottom: 14px; }
 html[data-theme="dark"] .alert-banner { color: #ffcf94; }
+html[data-theme="light"] .alert-banner { color: #8a4b00; }
 .alert-banner .ic { font-size: 1.2rem; }
 
 /* ---------- Select mini (tema) ---------- */
